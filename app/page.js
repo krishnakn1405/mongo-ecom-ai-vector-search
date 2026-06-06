@@ -1,65 +1,137 @@
-import Image from "next/image";
+"use client"
+import { useEffect, useState } from "react";
 
 export default function Home() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [query, setQuery] = useState("");
+  const [keywords, setKeywords] = useState([]);
+
+  useEffect(() => {
+    fetch("/api/products")
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to load products");
+        return res.json();
+      })
+      .then((data) => setProducts(data))
+      .catch((err) => setError(err.message || "Unexpected error"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleSearch = async () => {
+    setError(null);
+    setLoading(true);
+
+    try {
+      const res = await fetch("/api/ai-search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query })
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(data?.error || "Search request failed.");
+      }
+
+      // API returns { products, keywords }
+      setProducts(data.products || []);
+      setKeywords(data.keywords || []);
+    } catch (err) {
+      setError(err.message || "Search failed.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
+    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <header className="mb-8 text-center">
+          <p className="text-sm uppercase tracking-[0.3em] text-indigo-600">Products</p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+            All products
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+          <div className="mx-auto mt-4 flex w-full max-w-3xl flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <input
+              onChange={(e) => setQuery(e.target.value)}
+              value={query}
+              type="text"
+              placeholder="Search products..."
+              className="w-full flex-1 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm text-black shadow-sm focus:border-gray-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 sm:max-w-xl"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+            <button
+              className="w-full rounded-md bg-gray-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-gray-700 sm:w-auto"
+              onClick={handleSearch}
+            >
+              Search
+            </button>
+          </div>
+
+          {keywords.length > 0 && (
+            <div className="mx-auto mt-3 flex flex-wrap gap-2 justify-center">
+              {keywords.map((k) => (
+                <span key={k} className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-medium text-indigo-700">
+                  {k}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+            Browse the full catalog of items fetched from the API. Tap a product card to see the description, category, and price.
+          </p>
+        </header>
+
+        {loading ? (
+          <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+            <p className="text-lg font-medium text-slate-700">Loading products…</p>
+          </div>
+        ) : error ? (
+          <div className="rounded-3xl border border-rose-200 bg-rose-50 p-10 text-center text-rose-700 shadow-sm">
+            <p className="text-lg font-medium">{error}</p>
+          </div>
+        ) : products.length === 0 ? (
+          <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+            <p className="text-lg font-medium text-slate-700">No products found.</p>
+          </div>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {products.map((product) => (
+              <article
+                key={product._id}
+                className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+              >
+                <div className="h-72 w-full overflow-hidden bg-slate-100">
+                  <img
+                    src={product.image || "https://via.placeholder.com/400x300?text=No+Image"}
+                    alt={product.title}
+                    className="h-full w-full object-cover object-center cursor-pointer"
+                  />
+                </div>
+                <div className="space-y-4 p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-700">
+                      {product.category || "Uncategorized"}
+                    </p>
+                    <p className="text-lg font-semibold text-slate-900">${product.price?.toFixed(2)}</p>
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-semibold text-slate-900">{product.title}</h2>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">{product.description}</p>
+                  </div>
+                  <button className="inline-flex items-center justify-center rounded-2xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">
+                    View details
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </main>
   );
 }
