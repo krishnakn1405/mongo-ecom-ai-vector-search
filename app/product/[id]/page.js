@@ -4,7 +4,8 @@ import AddToCartButton from "@/app/components/AddToCartButton";
 import Link from "next/link";
 
 export default async function ProductPage({ params }) {
-  const { id } = params;
+  const resolvedParams = await params;
+  const { id } = resolvedParams || {};
   await connectDB();
 
   const product = await Product.findById(id).lean();

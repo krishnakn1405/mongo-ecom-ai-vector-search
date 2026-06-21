@@ -37,9 +37,11 @@ export default function Home() {
         throw new Error(data?.error || "Search request failed.");
       }
 
-      // API returns { products, keywords }
-      setProducts(data.products || []);
+      // API returns { results } from the AI search route.
+      // Keep fallback support for older response shapes.
+      setProducts(data.results || data.topProducts || data.products || []);
       setKeywords(data.keywords || []);
+      console.log("Search results:", data);
     } catch (err) {
       setError(err.message || "Search failed.");
     } finally {
