@@ -1,36 +1,104 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Mongo Ecom
 
-## Getting Started
+Mongo Ecom is a small Next.js marketplace app for browsing products, searching with AI, adding items to cart, and placing orders.
 
-First, run the development server:
+## What this app does
+
+- Shows a product catalog from MongoDB
+- Lets you open a product detail page
+- Lets you search products with Gemini embeddings and MongoDB vector search
+- Stores the cart in the browser using localStorage
+- Collects checkout details and saves orders in MongoDB
+- Includes a seed route to load sample products with embeddings
+
+## Technologies used
+
+- Next.js 16
+- React 19
+- MongoDB
+- Mongoose
+- Google Gemini API with `@google/genai`
+- MongoDB vector search
+- Tailwind CSS
+- NextAuth is installed in the project
+- localStorage for cart persistence
+
+## Main pages
+
+- Home: `/`
+- Product details: `/product/[id]`
+- Cart: `/cart`
+- Checkout: `/checkout`
+- About: `/about`
+
+## API routes
+
+- `GET /api/products` returns all products
+- `POST /api/ai-search` searches products with AI embeddings
+- `GET /api/seed` clears the products collection and inserts sample data
+- `POST /api/orders` saves a checkout order
+
+## Project setup
+
+1. Install dependencies.
+
+```bash
+npm install
+```
+
+2. Create a `.env.local` file in the project root.
+
+```bash
+MONGO_URI=your_mongodb_connection_string
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+3. Start the app.
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Open the app in your browser.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Seed the database
 
-## Learn More
+Open this route once after the app is running:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+http://localhost:3000/api/seed
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+This removes old products and inserts sample products with embeddings.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Important note for AI search
 
-## Deploy on Vercel
+The AI search route uses MongoDB vector search. That means your MongoDB database needs a vector index named `vector_index` on the `embedding` field of the `Product` collection.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project files worth remembering
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/page.js` handles the main product list and search UI
+- `app/product/[id]/page.js` shows one product
+- `app/cart/page.js` shows the cart
+- `app/checkout/page.js` places orders
+- `app/api/seed/route.js` inserts sample products and embeddings
+- `app/api/ai-search/route.js` searches products with embeddings
+- `models/Product.js` defines the product schema
+- `models/Order.js` defines saved orders
+
+## Scripts
+
+```bash
+npm run dev
+npm run build
+npm run start
+npm run lint
+```
+
+## Short summary
+
+This project is a local marketplace for Noida society residents. You can browse products, search by meaning instead of exact words, add items to the cart, and place an order with delivery details.
